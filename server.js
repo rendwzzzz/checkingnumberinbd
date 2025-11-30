@@ -6,7 +6,7 @@ const port = process.env.PORT || 3000;
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Функция для получения реального IP пользователя
 function getClientIp(req) {
@@ -18,6 +18,11 @@ function getClientIp(req) {
 
 // Главная страница
 app.get('/', (req, res) => {
+    console.log('📱 Кто-то зашел на главную страницу');
+    console.log('🌐 IP:', getClientIp(req));
+    console.log('🕒 Время:', new Date().toISOString());
+    console.log('---');
+    
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
@@ -28,12 +33,12 @@ app.post('/search', (req, res) => {
     const userAgent = req.headers['user-agent'];
     
     // Логируем информацию в консоль Render
-    console.log('=== НОВЫЙ ЗАПРОС НА ПРОБИВ ===');
-    console.log('Время:', new Date().toISOString());
-    console.log('IP пользователя:', userIp);
-    console.log('Номер телефона:', phoneNumber);
-    console.log('User-Agent:', userAgent);
-    console.log('=== КОНЕЦ ЗАПИСИ ===');
+    console.log('=== 🔍 НОВЫЙ ЗАПРОС НА ПРОБИВ ===');
+    console.log('🕒 Время:', new Date().toISOString());
+    console.log('🌐 IP пользователя:', userIp);
+    console.log('📞 Номер телефона:', phoneNumber);
+    console.log('💻 User-Agent:', userAgent);
+    console.log('=== ✅ КОНЕЦ ЗАПИСИ ===\n');
     
     // Имитируем обработку запроса
     setTimeout(() => {
@@ -87,7 +92,15 @@ function generateFakeInfo() {
     return info[Math.floor(Math.random() * info.length)];
 }
 
+// Обработчик для всех остальных маршрутов
+app.get('*', (req, res) => {
+    console.log('❌ Попытка доступа к несуществующей странице:', req.url);
+    console.log('🌐 IP:', getClientIp(req));
+    res.status(404).send('Страница не найдена');
+});
+
 app.listen(port, () => {
-    console.log(`Сервер запущен на порту ${port}`);
-    console.log('Готов к записи IP-адресов...');
+    console.log(`🚀 Сервер запущен на порту ${port}`);
+    console.log('📝 Готов к записи IP-адресов...');
+    console.log('👉 Откройте: https://your-app-name.onrender.com');
 });
